@@ -1,0 +1,186 @@
+<?xml version="1.0"?>
+<!-- Written by scripts/generate_building.py -->
+<sdf version="1.10">
+  <world name="building">
+    <physics name="step" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"></plugin>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"></plugin>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"></plugin>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <plugin filename="gz-sim-logical-camera-system" name="gz::sim::systems::LogicalCamera"></plugin>
+    <light type="directional" name="sun">
+      <pose>0 0 10 0 0 0</pose>
+      <direction>-0.3 0.2 -0.9</direction>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+    </light>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+          <material><ambient>0.9 0.9 0.9</ambient><diffuse>0.9 0.9 0.9</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_south">
+      <static>true</static>
+      <pose>6 -2 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>16.1 0.1 1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>16.1 0.1 1</size></box></geometry>
+          <material><ambient>0.7 0.7 0.7</ambient><diffuse>0.7 0.7 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_north">
+      <static>true</static>
+      <pose>6 8 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>16.1 0.1 1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>16.1 0.1 1</size></box></geometry>
+          <material><ambient>0.7 0.7 0.7</ambient><diffuse>0.7 0.7 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-2 3 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1 10.1 1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.1 10.1 1</size></box></geometry>
+          <material><ambient>0.7 0.7 0.7</ambient><diffuse>0.7 0.7 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_east">
+      <static>true</static>
+      <pose>14 3 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1 10.1 1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.1 10.1 1</size></box></geometry>
+          <material><ambient>0.7 0.7 0.7</ambient><diffuse>0.7 0.7 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_split_ab">
+      <static>true</static>
+      <pose>4 5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1 6.1 1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.1 6.1 1</size></box></geometry>
+          <material><ambient>0.7 0.7 0.7</ambient><diffuse>0.7 0.7 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_split_bc">
+      <static>true</static>
+      <pose>9 5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1 6.1 1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.1 6.1 1</size></box></geometry>
+          <material><ambient>0.7 0.7 0.7</ambient><diffuse>0.7 0.7 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_hall_1">
+      <static>true</static>
+      <pose>-0.85 2 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.4 0.1 1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>2.4 0.1 1</size></box></geometry>
+          <material><ambient>0.7 0.7 0.7</ambient><diffuse>0.7 0.7 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_hall_2">
+      <static>true</static>
+      <pose>3.75 2 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>4.2 0.1 1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>4.2 0.1 1</size></box></geometry>
+          <material><ambient>0.7 0.7 0.7</ambient><diffuse>0.7 0.7 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_hall_3">
+      <static>true</static>
+      <pose>9 2 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>3.7 0.1 1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>3.7 0.1 1</size></box></geometry>
+          <material><ambient>0.7 0.7 0.7</ambient><diffuse>0.7 0.7 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_hall_4">
+      <static>true</static>
+      <pose>13.1 2 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.9 0.1 1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>1.9 0.1 1</size></box></geometry>
+          <material><ambient>0.7 0.7 0.7</ambient><diffuse>0.7 0.7 0.7</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="door_c">
+      <static>true</static>
+      <pose>11.5 2 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.4 0.06 1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>1.4 0.06 1</size></box></geometry>
+          <material><ambient>0.7 0.2 0.1</ambient><diffuse>0.7 0.2 0.1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="fire_extinguisher">
+      <static>true</static>
+      <pose>7.4 1.7 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.16 0.16 0.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.16 0.16 0.5</size></box></geometry>
+          <material><ambient>0.8 0.1 0.1</ambient><diffuse>0.8 0.1 0.1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="person">
+      <static>true</static>
+      <pose>7 3.4 0.85 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.4 0.3 1.7</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.4 0.3 1.7</size></box></geometry>
+          <material><ambient>0.2 0.3 0.8</ambient><diffuse>0.2 0.3 0.8</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="crate">
+      <static>true</static>
+      <pose>11.5 5.4 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.5 0.5 0.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.5 0.5 0.5</size></box></geometry>
+          <material><ambient>0.6 0.4 0.2</ambient><diffuse>0.6 0.4 0.2</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="spill">
+      <static>true</static>
+      <pose>1.6 5.6 0.005 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.5 0.4 0.01</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.5 0.4 0.01</size></box></geometry>
+          <material><ambient>0.1 0.5 0.6</ambient><diffuse>0.1 0.5 0.6</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <include>
+      <uri>model://patrol_robot</uri>
+      <pose>0 0 0.001 0 0 0</pose>
+    </include>
+  </world>
+</sdf>

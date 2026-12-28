@@ -1,0 +1,124 @@
+<?xml version="1.0"?>
+<sdf version="1.10">
+  <!-- base_link is on the floor, halfway between the wheels. x points forward. -->
+  <model name="patrol_robot" canonical_link="base_link">
+    <link name="base_link">
+      <inertial>
+        <pose>0 0 0.1 0 0 0</pose>
+        <mass>6.0</mass>
+        <inertia><ixx>0.05</ixx><iyy>0.08</iyy><izz>0.11</izz></inertia>
+      </inertial>
+      <collision name="body">
+        <pose>0 0 0.12 0 0 0</pose>
+        <geometry><box><size>0.36 0.26 0.12</size></box></geometry>
+      </collision>
+      <visual name="body">
+        <pose>0 0 0.12 0 0 0</pose>
+        <geometry><box><size>0.36 0.26 0.12</size></box></geometry>
+        <material><ambient>0.9 0.5 0.1</ambient><diffuse>0.9 0.5 0.1</diffuse></material>
+      </visual>
+      <visual name="lidar_housing">
+        <pose>0 0 0.21 0 0 0</pose>
+        <geometry><cylinder><radius>0.04</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1</ambient><diffuse>0.1 0.1 0.1</diffuse></material>
+      </visual>
+      <!-- Frictionless points that keep the robot level. -->
+      <collision name="front_caster">
+        <pose>0.14 0 0.03 0 0 0</pose>
+        <geometry><sphere><radius>0.029</radius></sphere></geometry>
+        <surface><friction><ode><mu>0</mu><mu2>0</mu2></ode></friction></surface>
+      </collision>
+      <collision name="rear_caster">
+        <pose>-0.14 0 0.03 0 0 0</pose>
+        <geometry><sphere><radius>0.029</radius></sphere></geometry>
+        <surface><friction><ode><mu>0</mu><mu2>0</mu2></ode></friction></surface>
+      </collision>
+      <sensor name="lidar" type="gpu_lidar">
+        <pose>0 0 0.24 0 0 0</pose>
+        <topic>scan</topic>
+        <gz_frame_id>lidar_link</gz_frame_id>
+        <update_rate>10</update_rate>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>720</samples>
+              <min_angle>-3.14159</min_angle>
+              <max_angle>3.13286</max_angle>
+            </horizontal>
+          </scan>
+          <range><min>0.1</min><max>12</max><resolution>0.01</resolution></range>
+          <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
+        </lidar>
+      </sensor>
+      <!-- Reports the name and pose of every model in view, in place of an object detector. -->
+      <sensor name="logical_camera" type="logical_camera">
+        <pose>0.16 0 0.2 0 0 0</pose>
+        <topic>logical_camera</topic>
+        <gz_frame_id>camera_link</gz_frame_id>
+        <update_rate>10</update_rate>
+        <logical_camera>
+          <near>0.2</near>
+          <far>3.5</far>
+          <aspect_ratio>1.5</aspect_ratio>
+          <horizontal_fov>1.6</horizontal_fov>
+        </logical_camera>
+      </sensor>
+    </link>
+    <!-- Spheres touch the floor in one point, so the wheel separation is exact when turning. -->
+    <link name="left_wheel">
+      <pose relative_to="base_link">0 0.155 0.07 -1.5708 0 0</pose>
+      <inertial>
+        <mass>0.5</mass>
+        <inertia><ixx>0.0007</ixx><iyy>0.0007</iyy><izz>0.0012</izz></inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><sphere><radius>0.07</radius></sphere></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><cylinder><radius>0.07</radius><length>0.04</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1</ambient><diffuse>0.1 0.1 0.1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="left_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>left_wheel</child>
+      <axis><xyz expressed_in="base_link">0 1 0</xyz></axis>
+    </joint>
+    <link name="right_wheel">
+      <pose relative_to="base_link">0 -0.155 0.07 -1.5708 0 0</pose>
+      <inertial>
+        <mass>0.5</mass>
+        <inertia><ixx>0.0007</ixx><iyy>0.0007</iyy><izz>0.0012</izz></inertia>
+      </inertial>
+      <collision name="collision">
+        <geometry><sphere><radius>0.07</radius></sphere></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><cylinder><radius>0.07</radius><length>0.04</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1</ambient><diffuse>0.1 0.1 0.1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="right_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>right_wheel</child>
+      <axis><xyz expressed_in="base_link">0 1 0</xyz></axis>
+    </joint>
+
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.31</wheel_separation>
+      <wheel_radius>0.07</wheel_radius>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <min_linear_acceleration>-2.0</min_linear_acceleration>
+      <max_angular_acceleration>3.0</max_angular_acceleration>
+      <min_angular_acceleration>-3.0</min_angular_acceleration>
+    </plugin>
+  </model>
+</sdf>
