@@ -2,6 +2,9 @@
 
 navigation:=direct  the controller of this project, straight lines between checkpoints
 navigation:=nav2    map, AMCL and the Nav2 planner, which goes around obstacles
+
+board:=simulated    a program stands in for the climate sensor
+board:=stm32        readings come from the STM32 on the network
 """
 import os
 
@@ -62,6 +65,14 @@ def nav2():
     return [*nodes, TimerAction(period=3.0, actions=[manager])]
 
 
+def climate(patrol, board, port):
+    # Not on simulated time: board and computer agree on the system time.
+    ports = {'use_sim_time': False, 'sensor_port': port, 'time_port': port + 1}
+    names = ['climate_receiver'] + (['simulated_board'] if board == 'simulated' else [])
+    return [Node(package='climate_sensor', executable=name, output='screen',
+                 parameters=[patrol, ports]) for name in names]
+
+
 def setup(context):
     def value(name):
         return LaunchConfiguration(name).perform(context)
@@ -79,6 +90,7 @@ def setup(context):
     return [
         *simulation(value('world'), value('headless') == 'true'),
         *driver,
+        *climate(patrol, value('board'), int(value('sensor_port'))),
         mission,
         RegisterEventHandler(OnProcessExit(
             target_action=mission, on_exit=[EmitEvent(event=Shutdown(reason='patrol over'))])),
@@ -90,6 +102,9 @@ def generate_launch_description():
         DeclareLaunchArgument('world', default_value='normal',
                               choices=['normal', 'hall_blocked', 'doors_changed']),
         DeclareLaunchArgument('navigation', default_value='nav2', choices=['direct', 'nav2']),
+        DeclareLaunchArgument('board', default_value='simulated', choices=['simulated', 'stm32']),
+        DeclareLaunchArgument('sensor_port', default_value='9870',
+                              description='UDP port for the readings, the next one is for the time'),
         DeclareLaunchArgument('headless', default_value='false', choices=['true', 'false'],
                               description='Run Gazebo without a window'),
         DeclareLaunchArgument('autostart', default_value='true', choices=['true', 'false'],

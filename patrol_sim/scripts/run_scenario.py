@@ -6,10 +6,15 @@
 import argparse
 import csv
 import math
+import os
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
+
+import yaml
+from ament_index_python.packages import get_package_share_directory
 
 EXTINGUISHER = {'fire_extinguisher': (7.4, 1.7)}
 CRATE = {'crate': (11.5, 5.4)}
@@ -33,6 +38,28 @@ TRUTH = {
                                3: ('not_reached', {})},
 }
 POSITION_TOLERANCE_M = 0.15
+TEMPERATURE_TOLERANCE_C = 1.0  # what 0.15 m change next to the warm spot
+
+
+def true_temperatures():
+    """Temperature at every checkpoint, from the building's climate in patrol.yaml."""
+    path = Path(get_package_share_directory('patrol_sim'), 'config', 'patrol.yaml')
+    config = {name: node['ros__parameters'] for name, node in yaml.safe_load(path.read_text()).items()}
+    places, air = config['/**'], config['simulated_board']
+    return {id_: air['temperature_c'] + air['warm_rise_c'] * math.exp(
+                -0.5 * (math.dist((x, y), (air['warm_x'], air['warm_y'])) / air['warm_radius_m']) ** 2)
+            for id_, x, y in zip(places['checkpoint_ids'], places['x'], places['y'])}
+
+
+def climate_problems(row, temperature, started):
+    if not row['measured_at']:
+        yield 'no temperature'
+        return
+    error = float(row['temperature_c']) - temperature
+    if abs(error) > TEMPERATURE_TOLERANCE_C:
+        yield f'temperature is {error:+.1f} C off'
+    if not started <= datetime.fromisoformat(row['measured_at']) <= datetime.now(timezone.utc):
+        yield f"measured at {row['measured_at']}, not during this run"
 
 
 def problems(row, finding, objects):
@@ -63,10 +90,14 @@ def main():
     name = f'{args.world}_{args.navigation}'
     report = output / f'{name}.csv'
     report.unlink(missing_ok=True)
+    started = datetime.now(timezone.utc)
+    # Runs in different ROS domains can go on at the same time.
+    port = 9870 + 2 * int(os.environ.get('ROS_DOMAIN_ID', 0))
     with open(output / f'{name}.log', 'w') as log:
         launch = subprocess.Popen(
             ['ros2', 'launch', 'patrol_sim', 'patrol.launch.py', f'world:={args.world}',
              f'navigation:={args.navigation}', f'report_file:={report}',
+             f'sensor_port:={port}',
              'headless:=true', 'exit_when_done:=true'],
             stdout=log, stderr=subprocess.STDOUT)
         try:
@@ -81,9 +112,12 @@ def main():
         with open(report) as file:
             rows = {int(row['checkpoint_id']): row for row in csv.DictReader(file)}
     correct = 0
+    temperatures = true_temperatures()
     for checkpoint, (finding, objects) in TRUTH[args.world].items():
         errors = (list(problems(rows[checkpoint], finding, objects))
                   if checkpoint in rows else ['no report'])
+        if checkpoint in rows and rows[checkpoint]['finding'] != 'not_reached':
+            errors += climate_problems(rows[checkpoint], temperatures[checkpoint], started)
         correct += not errors
         print(f"checkpoint {checkpoint}: {'; '.join(errors) or 'ok, ' + finding}")
     print(f'{name}: {correct} of {len(TRUTH[args.world])} correct, files in {output}')

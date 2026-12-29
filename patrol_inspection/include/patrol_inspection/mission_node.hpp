@@ -7,6 +7,7 @@
 #include <vector>
 
 #include <nav2_msgs/action/navigate_to_pose.hpp>
+#include <patrol_interfaces/msg/climate.hpp>
 #include <patrol_interfaces/msg/inspection_report.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_action/rclcpp_action.hpp>
@@ -44,6 +45,8 @@ class MissionNode : public rclcpp::Node {
     void drive_ended(bool reached);
     /// Inspect once the sensor data is newer than the arrival.
     void try_inspection();
+    /// The latest climate reading, if it was measured after the arrival.
+    bool climate_is_new() const;
     std::vector<patrol_interfaces::msg::DetectedObject> find_objects();
     /// Publish the report, log it and add it to the report file.
     void publish_report(Report report, std::optional<double> range_m);
@@ -59,6 +62,9 @@ class MissionNode : public rclcpp::Node {
     double blocked_range_m_{};
     double sight_margin_m_{};
     double sensor_timeout_s_{};
+    bool use_climate_{};
+    double climate_timeout_s_{};
+    double max_temperature_c_{};
     bool exit_when_done_{};
 
     PatrolQueue queue_{0, 1};
@@ -67,12 +73,15 @@ class MissionNode : public rclcpp::Node {
     std::uint64_t drive_id_{0};
     GoalHandle::SharedPtr goal_handle_{};
     rclcpp::Time arrival_{};
+    /// The same moment in system time, which the climate sensor uses.
+    rclcpp::Time arrival_system_{0, 0, RCL_SYSTEM_TIME};
     /// Rejected goals in a row. Nav2 rejects goals until it has finished starting.
     int rejections_{0};
     rclcpp::Time next_goal_{};
 
     sensor_msgs::msg::LaserScan::ConstSharedPtr scan_{};
     ros_gz_interfaces::msg::LogicalCameraImage::ConstSharedPtr camera_{};
+    patrol_interfaces::msg::Climate::ConstSharedPtr climate_{};
 
     std::unique_ptr<tf2_ros::Buffer> tf_buffer_{};
     std::unique_ptr<tf2_ros::TransformListener> tf_listener_{};
@@ -80,6 +89,7 @@ class MissionNode : public rclcpp::Node {
     rclcpp::Publisher<Report>::SharedPtr report_pub_{};
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_{};
     rclcpp::Subscription<ros_gz_interfaces::msg::LogicalCameraImage>::SharedPtr camera_sub_{};
+    rclcpp::Subscription<patrol_interfaces::msg::Climate>::SharedPtr climate_sub_{};
     rclcpp::Service<std_srvs::srv::SetBool>::SharedPtr active_srv_{};
     rclcpp::TimerBase::SharedPtr timer_{};
 };

@@ -12,3 +12,5 @@ uint8 finding
 uint8 attempts        # drives needed, counting the last one
 float32 range_m       # mean range straight ahead, NaN when nothing was in range
 DetectedObject[] objects
+Climate[] climate     # empty without a reading taken at the checkpoint
+bool too_warm

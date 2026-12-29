@@ -19,6 +19,8 @@ mission_node:
     blocked_range_m: 1.0
     sight_margin_m: 0.4
     max_attempts: 2
+    use_climate: true
+    max_temperature_c: 30.0
     ignored_models: ["wall", "door", "floor", "patrol_robot"]
 
 controller_node:
@@ -31,3 +33,14 @@ controller_node:
     yaw_tolerance_rad: 0.025
     stop_range_m: 0.35
     goal_timeout_s: 90.0
+
+# The climate in the simulated building: even, with one warm spot in room a.
+simulated_board:
+  ros__parameters:
+    temperature_c: 21.0
+    humidity_percent: 45.0
+    warm_x: 0.6
+    warm_y: 5.4
+    warm_radius_m: 1.5
+    warm_rise_c: 18.0
+    crystal_error_ppm: 40.0

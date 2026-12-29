@@ -51,6 +51,7 @@ class MissionTest : public ::testing::Test {
                                                                         rclcpp::SensorDataQoS{});
         camera_pub = world->create_publisher<ros_gz_interfaces::msg::LogicalCameraImage>(
             "logical_camera", 10);
+        climate_pub = world->create_publisher<patrol_interfaces::msg::Climate>("climate", 10);
         report_sub = world->create_subscription<Report>(
             "inspection_report", rclcpp::QoS{50}.transient_local(),
             [this](const Report &report) { reports.push_back(report); });
@@ -105,6 +106,10 @@ class MissionTest : public ::testing::Test {
             model.pose.orientation.w = 1.0;
         }
         camera_pub->publish(image);
+        patrol_interfaces::msg::Climate climate{};
+        climate.header.stamp = rclcpp::Clock{RCL_SYSTEM_TIME}.now() + climate_clock_error;
+        climate.temperature_c = temperature_c;
+        climate_pub->publish(climate);
     }
 
     void set_active(bool active) {
@@ -134,6 +139,8 @@ class MissionTest : public ::testing::Test {
     int rejections{0};
     int cancelled{0};
     float range{3.0F};
+    float temperature_c{21.0F};
+    rclcpp::Duration climate_clock_error{0, 0};
     std::vector<std::pair<std::string, double>> models{};
     std::vector<double> goals{};
     std::vector<Report> reports{};
@@ -144,6 +151,7 @@ class MissionTest : public ::testing::Test {
     rclcpp_action::Server<Action>::SharedPtr server{};
     rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr scan_pub{};
     rclcpp::Publisher<ros_gz_interfaces::msg::LogicalCameraImage>::SharedPtr camera_pub{};
+    rclcpp::Publisher<patrol_interfaces::msg::Climate>::SharedPtr climate_pub{};
     rclcpp::Subscription<Report>::SharedPtr report_sub{};
     rclcpp::Client<std_srvs::srv::SetBool>::SharedPtr active_client{};
     std::unique_ptr<tf2_ros::StaticTransformBroadcaster> tf{};
@@ -218,4 +226,22 @@ TEST_F(MissionTest, ReportsMissingSensorData) {
     start();
     ASSERT_TRUE(spin_until([this]() { return reports.size() == 2; }));
     EXPECT_EQ(reports[0].finding, Report::NO_DATA);
+}
+
+TEST_F(MissionTest, ReportsTheClimateMeasuredAtTheCheckpoint) {
+    temperature_c = 35.0F;
+    start({{"use_climate", true}, {"max_temperature_c", 30.0}});
+    ASSERT_TRUE(spin_until([this]() { return !reports.empty(); }));
+    ASSERT_EQ(reports[0].climate.size(), 1U);
+    EXPECT_FLOAT_EQ(reports[0].climate[0].temperature_c, 35.0F);
+    EXPECT_TRUE(reports[0].too_warm);
+}
+
+TEST_F(MissionTest, IgnoresAReadingFromBeforeTheArrival) {
+    climate_clock_error = rclcpp::Duration::from_seconds(-60.0);
+    start({{"use_climate", true}, {"climate_timeout_s", 1.0}});
+    ASSERT_TRUE(spin_until([this]() { return reports.size() == 2; }));
+    EXPECT_TRUE(reports[0].climate.empty());
+    EXPECT_FALSE(reports[0].too_warm);
+    EXPECT_EQ(reports[0].finding, Report::CLEAR); // the rest of the inspection still counts
 }
