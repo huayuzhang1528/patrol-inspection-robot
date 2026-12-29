@@ -79,9 +79,20 @@ lost messages and to notice a restart. A lost reading is not sent again: the nex
 second later and is newer. For the time UDP matters even more, because waiting for a repeated packet
 would count as network delay and make the offset wrong. The layout is in `firmware/core/sensor_packet.h`.
 
-## Result
+## Results
 
-Measured with the simulated board during the six patrols of `run_scenario.py`, where the true error
+**On the NUCLEO-F767ZI**, connected straight to a Windows PC that answered its time requests, for
+10 minutes with one exchange every 2 s. The offsets are what the board measured from its hardware
+time stamps.
+
+| | |
+|---|---|
+| Synchronized after the first message | 2.0 s |
+| Offset from the computer, 278 of 300 exchanges that were used | median 15 µs, 95 % within 56 µs, largest 0.12 ms |
+| The other 22 exchanges | delayed on the way, with offsets up to 3.8 ms, and left out by the delay check |
+| Messages received | 1201 of 1201 |
+
+**In simulation**, measured with the simulated board during the six patrols of `run_scenario.py`, where the true error
 of its clock is known. The clock starts in 1970 and runs 40 ppm fast.
 
 | | |

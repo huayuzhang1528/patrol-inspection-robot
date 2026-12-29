@@ -1,5 +1,7 @@
 # Patrol and Inspection Robot
 
+[![Build and test](https://github.com/huayuzhang1528/patrol-inspection-robot/actions/workflows/build.yml/badge.svg)](https://github.com/huayuzhang1528/patrol-inspection-robot/actions/workflows/build.yml)
+
 A two-wheeled robot patrols a building in Gazebo. At each checkpoint it uses its lidar to
 tell whether a door is open or a room is blocked, places the objects it sees on the map, takes a
 temperature and humidity reading and publishes a report.
