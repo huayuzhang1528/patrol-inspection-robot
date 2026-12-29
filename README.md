@@ -106,12 +106,6 @@ ros2 run patrol_sim run_scenario.py hall_blocked nav2
 Checkpoints and gains are in `patrol_sim/config/patrol.yaml`. The building, the worlds and the
 map are written together by `patrol_sim/scripts/generate_building.py`.
 
-## Limits
-
-- The logical camera stands in for an object detector. A real robot needs a trained one.
-- The direct driver has no localization, so its error grows with the distance driven.
-- Tested in simulation only.
-
 ## License
 
 MIT, see [LICENSE](LICENSE).
