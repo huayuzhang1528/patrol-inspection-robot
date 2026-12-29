@@ -4,10 +4,11 @@ A two-wheeled robot patrols a building in Gazebo. At each checkpoint it uses its
 tell whether a door is open or a room is blocked, places the objects it sees on the map, takes a
 temperature and humidity reading and publishes a report.
 
-The readings come over UDP from a sensor node with a clock of its own. It is synchronized with the
-computer by NTP, so the robot can tell a reading taken at the checkpoint from an older one. The
-node's protocol code runs in a simulated board and in firmware for an STM32F767ZI with FreeRTOS
-and lwIP.
+Temperature and humidity come from a sensor board on the network. The board sets its clock by the
+computer's, using NTP, and sends each reading together with the time of the measurement over UDP.
+`climate_receiver` publishes it on the topic `climate`, and the mission uses only readings measured
+after the robot arrived at the checkpoint. The same protocol code runs in a simulated board and in
+firmware for an STM32F767ZI with FreeRTOS and lwIP.
 
 Written in C++20 and C for ROS 2 Jazzy and Gazebo Harmonic.
 
